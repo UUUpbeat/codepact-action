@@ -43,6 +43,15 @@ test("star and question mark expand path segments", () => workspace((root) => {
 	assert.match(result.stdout, /scanned 2 enum/)
 }))
 
+test("a question mark matches exactly one character in a directory name", () => workspace((root) => {
+	const contracts = path.join(root, "contracts")
+	const single = path.join(contracts, "a", "src")
+	fs.mkdirSync(single, { recursive: true })
+	fs.mkdirSync(path.join(contracts, "ab", "src"), { recursive: true })
+
+	assert.deepEqual(expandPath(path.join(contracts, "?", "src")), [single])
+}))
+
 test("globstar matches zero and multiple directory levels without duplicate scans", () => workspace((root) => {
 	fs.writeFileSync(path.join(root, "contracts", "top.rs"), "#[contracterror]\nenum Top { A = 300 }")
 	const result = run(root, "contracts/**/*.rs contracts/*/src")
