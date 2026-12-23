@@ -43,6 +43,21 @@ test("star and question mark expand path segments", () => workspace((root) => {
 	assert.match(result.stdout, /scanned 2 enum/)
 }))
 
+test("a file glob scans only the matching Rust files", () => workspace((root) => {
+	const src = path.join(root, "contracts", "alpha", "src")
+	fs.writeFileSync(path.join(src, "other.rs"), "#[contracterror]\nenum Other { A = 300 }")
+
+	const pattern = "contracts/*/src/error.rs"
+	assert.deepEqual(expandPath(path.join(root, pattern)).sort(), [
+		path.join(src, "error.rs"),
+		path.join(root, "contracts", "beta", "src", "error.rs"),
+	])
+
+	const result = run(root, pattern)
+	assert.equal(result.status, 0, result.stdout + result.stderr)
+	assert.match(result.stdout, /scanned 2 enum/)
+}))
+
 test("a question mark matches exactly one character in a directory name", () => workspace((root) => {
 	const contracts = path.join(root, "contracts")
 	const single = path.join(contracts, "a", "src")
